@@ -1,8 +1,8 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using SistemaFacturacion.Domain.Entities;
 using SistemaFacturacion.App.Exceptions;
 using SistemaFacturacion.App.Interfaces;
+using static SistemaFacturacion.Infrastructure.Persistence.Repositories.RepositoryHelpers;
 
 namespace SistemaFacturacion.Infrastructure.Persistence.Repositories;
 
@@ -32,12 +32,8 @@ public class ProductRepository : IProductRepository
 
         // Cada palabra debe aparecer en el código, la referencia o la descripción:
         // "tubo pvc" encuentra "Tubo de PVC". LIKE en SQLite ignora mayúsculas solo en ASCII
-        var terms = search?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
-
-        foreach (var term in terms)
+        foreach (var pattern in ToLikePatterns(search))
         {
-            var pattern = $"%{EscapeLike(term)}%";
-
             query = query.Where(p =>
                 EF.Functions.Like(p.Code, pattern, LikeEscape) ||
                 EF.Functions.Like(p.Reference, pattern, LikeEscape) ||
@@ -51,17 +47,8 @@ public class ProductRepository : IProductRepository
 
     public async Task<string> GetNextCodeAsync()
     {
-        // Con ceros a la izquierda el orden de texto coincide con el numérico
-        var lastCode = await _context.Products
-            .Where(p => p.Code.StartsWith(Product.CodePrefix))
-            .MaxAsync(p => (string?)p.Code);
-
-        var lastNumber = lastCode is not null
-            && int.TryParse(lastCode[Product.CodePrefix.Length..], out var number)
-                ? number
-                : 0;
-
-        return $"{Product.CodePrefix}{(lastNumber + 1).ToString($"D{Product.CodeDigits}")}";
+        return await RepositoryHelpers.GetNextCodeAsync(
+            _context.Products.Select(p => p.Code), Product.CodePrefix, Product.CodeDigits);
     }
 
     public async Task AddAsync(Product product)
@@ -75,25 +62,10 @@ public class ProductRepository : IProductRepository
         {
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException
-        {
-            SqliteExtendedErrorCode: SqliteUniqueConstraintError
-        })
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
         {
             // Dos altas simultáneas pueden calcular el mismo código siguiente
             throw new ConflictException("Otro usuario acaba de crear un producto con el mismo código. Intenta de nuevo.");
         }
-    }
-
-    private const int SqliteUniqueConstraintError = 2067;
-
-    private const string LikeEscape = "\\";
-
-    private static string EscapeLike(string value)
-    {
-        return value
-            .Replace("\\", "\\\\")
-            .Replace("%", "\\%")
-            .Replace("_", "\\_");
     }
 }

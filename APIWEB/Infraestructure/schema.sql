@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS suppliers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     code TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
+    tax_id TEXT UNIQUE,                           -- RNC o Cédula (solo dígitos)
     address TEXT NOT NULL,
     phone_number TEXT NOT NULL,
     email TEXT

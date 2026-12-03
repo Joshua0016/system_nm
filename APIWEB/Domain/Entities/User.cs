@@ -39,6 +39,11 @@ public class User
         CreatedAt = DateTime.UtcNow;
     }
 
+    public void ChangeUsername(string username)
+    {
+        Username = ValidateUsername(username);
+    }
+
     public void UpdateFullName(string fullName)
     {
         FullName = ValidateFullName(fullName);

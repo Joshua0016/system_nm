@@ -10,7 +10,7 @@ public interface IUserRepository
 
     Task<IReadOnlyList<User>> GetAllAsync();
 
-    Task<bool> ExistsByUsernameAsync(string username);
+    Task<bool> ExistsByUsernameAsync(string username, int? excludeId = null);
 
     Task AddAsync(User user);
 

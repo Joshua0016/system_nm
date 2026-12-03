@@ -54,7 +54,14 @@ public class UserService : IUserService
     public async Task<UserResponse> UpdateAsync(int id, UpdateUserRequest request)
     {
         var user = await GetUserOrThrowAsync(id);
+        var username = request.Username.Trim();
 
+        if (await _userRepository.ExistsByUsernameAsync(username, excludeId: id))
+        {
+            throw new ConflictException($"El usuario '{username}' ya existe.");
+        }
+
+        user.ChangeUsername(username);
         user.UpdateFullName(request.FullName);
         user.ChangeRole(request.Role!.Value);
 

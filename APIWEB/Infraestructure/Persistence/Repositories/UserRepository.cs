@@ -32,10 +32,10 @@ public class UserRepository : IUserRepository
             .ToListAsync();
     }
 
-    public async Task<bool> ExistsByUsernameAsync(string username)
+    public async Task<bool> ExistsByUsernameAsync(string username, int? excludeId = null)
     {
         return await _context.Users
-            .AnyAsync(u => u.Username == username);
+            .AnyAsync(u => u.Username == username && (excludeId == null || u.Id != excludeId));
     }
 
     public async Task AddAsync(User user)
