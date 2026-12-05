@@ -20,6 +20,8 @@ import { Button } from "./ui/button";
 import { Input } from './ui/input';
 
 import DataTable, { TableColumn, TableStyles } from "react-data-table-component";
+import type { Product } from "@renderer/modules/inventory/CreateProduct";
+import type { Supplier } from "@renderer/modules/inventory/CreateSuppliers";
 
 const formSchema = z.object({
     search: z.
@@ -27,18 +29,12 @@ const formSchema = z.object({
         .trim()
 })
 
-interface Product {
-    code: string,
-    reference: string,
-    description: string,
-    stock: number,
-    price: number,
 
-}
-export default function Search({ setSearch, setProduct }) {
-    const [dataProduct, setDataProduct] = useState([]);
+export default function Search({ setSearch, setElement, target }) {
+    const [data, setData] = useState([]);//maneja el arreglo producot/suplidor
     const searchInputRef = useRef<HTMLInputElement>(null);
-
+    const [currentTarget, setTarget] = useState('');//referencia 'product, supplier'
+    const [currentColumns, setColumns] = useState<TableColumn<Product>[] | TableColumn<Supplier>[]>([]);
     const form = useForm({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -46,18 +42,13 @@ export default function Search({ setSearch, setProduct }) {
         }
     })
     useEffect(() => {
-        searchInputRef.current?.focus()
+        searchInputRef.current?.focus();
+        setTarget(target);
+        setColumns(handlerColumns(currentTarget));
     })
 
 
 
-    const columsn: TableColumn<Product>[] = [
-        { name: 'Codigo', selector: (row) => row.code, sortable: true },
-        { name: 'Referencia', selector: (row) => row.reference, sortable: true },
-        { name: 'Descripción', selector: (row) => row.description, width: '400px', sortable: true },
-        { name: 'Cantidad', selector: (row) => row.stock },
-        { name: 'Precio', selector: (row) => row.price },
-    ];
     const customStyles: TableStyles = {
         headRow: {
             style: {
@@ -84,20 +75,34 @@ export default function Search({ setSearch, setProduct }) {
         },
     };
 
-    const handlerClick = (product) => {
-        setProduct(product)
+    const handlerClick = (data) => {
+        setElement(data)
         setSearch(false)
     }
     async function onSubmit(data: z.infer<typeof formSchema>) {
-        try {
-            const product = await window.api.product.get(data.search);
-            if (!product) {
-                throw new Error('Error al recibir los datos del servidor');
+        if (target === 'producto') {
+            try {
+                const product = await window.api.product.get(data.search);
+                if (!product) {
+                    throw new Error('Error al recibir los datos del servidor');
+                }
+                setData(product);
+            } catch (error) {
+                console.log('Error catch:frontend------> ' + error);
             }
-            setDataProduct(product);
-        } catch (error) {
-            console.log('Error catch:frontend------> ' + error);
         }
+        else if (target === 'supplier') {
+            try {
+                const supplier = await window.api.supplier.get(data.search);
+                if (!supplier) {
+                    throw new Error('Error al recibir una respuesta del servidor');
+                }
+                setData(supplier);
+            } catch (error) {
+                console.log('Error catch:frontend-----> ' + error);
+            }
+        }
+
     }
     return (<>
         <motion.div
@@ -139,8 +144,8 @@ export default function Search({ setSearch, setProduct }) {
                         <CardContent className="sm:max-h-112.5 overflow-y-auto">
 
                             <DataTable
-                                columns={columsn}
-                                data={dataProduct}
+                                columns={currentColumns}
+                                data={data}
                                 customStyles={customStyles}
                                 highlightOnHover
                                 onRowClicked={handlerClick}
@@ -164,4 +169,23 @@ export default function Search({ setSearch, setProduct }) {
 
         </motion.div>
     </>)
+}
+
+function handlerColumns(currentTarget: string): TableColumn<Product>[] | TableColumn<Supplier>[] {
+    const columnsSupplier: TableColumn<Supplier>[] = [
+        { name: 'Codigo', selector: (row) => row.code, sortable: true },
+        { name: 'Nombre', selector: (row) => row.name, sortable: true },
+        { name: 'Contacto', selector: (row) => row.phoneNumber },
+    ]
+    const columnsProduct: TableColumn<Product>[] = [
+        { name: 'Codigo', selector: (row) => row.code, sortable: true },
+        { name: 'Referencia', selector: (row) => row.reference, sortable: true },
+        { name: 'Descripción', selector: (row) => row.description, width: '400px', sortable: true },
+        { name: 'Cantidad', selector: (row) => row.stock },
+        { name: 'Precio', selector: (row) => row.price },
+    ];
+    if (currentTarget === 'producto') {
+        return columnsProduct;
+    }
+    return columnsSupplier;
 }

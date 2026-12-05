@@ -20,6 +20,11 @@ export const api = {
     create: (dto) => ipcRenderer.invoke('product:create', dto),
     update: (id: number, dto) => ipcRenderer.invoke('product:update', id, dto),
     get: (dto: string) => ipcRenderer.invoke('product:get', dto),
+  },
+  supplier: {
+    create: (dto) => ipcRenderer.invoke('supplier:create', dto),
+    get: (dto) => ipcRenderer.invoke('supplier:get', dto),
+    update: (id: number, dto) => ipcRenderer.invoke('supplier:update', id, dto)
   }
 }
 export const CustomApi = typeof api;

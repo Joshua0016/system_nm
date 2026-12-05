@@ -86,28 +86,9 @@ const formSchema = z.object({
             z.number({ message: "Solo puedes ingresar números" })
                 .nonnegative({ message: "El precio no puede ser negativo" })
         ),
-    // stock: z
-    //     .string()
-    //     .transform((val) => (val === "" ? 0 : Number(val)))
-    //     .pipe(
-    //         z.number({ message: "Solo puedes ingresar números" })
-    //             .nonnegative({ message: "La cantidad no puede ser negativa" })
-    //     ),
-
 
 })
-// .superRefine((values, ctx) => {
-//     const isDecimal = !Number.isInteger(values.stock);
-//     const isUnit = values.unitMeasurement === 'Unidad';
 
-//     if (isDecimal && isUnit) {
-//         ctx.addIssue({
-//             code: 'custom',
-//             path: ['stock'],
-//             message: 'Los productos por unidad solo admiten una Cantidad con número entero'
-//         })
-//     }
-// })
 const codeSchema = z.object({
     code: z
         .string()
@@ -115,7 +96,7 @@ const codeSchema = z.object({
         .min(10, 'Este campo debe contener 10 caracteres')
         .max(10, 'Este campo debe contener 10 caracteres'),
 })
-interface Product {
+export interface Product {
     id: number,
     code: string,
     reference: string,
@@ -216,7 +197,7 @@ export default function CreateProduct() {
                 {
                     position: 'top-center',
                     loading: 'Cargando...',
-                    success: () => { setProduct(undefined); form.reset(); return 'El producto ha sido creado' },
+                    success: () => { setProduct(undefined); form.reset(); formCodeInput.reset(); return 'El producto ha sido creado' },
                     error: (err) => { console.log('Error al realizar la operación--> ' + err); return 'Error al crear el producto' }
                 });
         }
@@ -465,33 +446,6 @@ export default function CreateProduct() {
                                         </Field>
                                     )}
                                 />
-                                {/* <Controller
-                                    name="stock"
-                                    control={form.control}
-                                    render={({ field, fieldState }) => (
-                                        <Field data-invalid={fieldState.invalid}>
-                                            <FieldLabel htmlFor="form-rhf-demo-stock">
-                                                Cantidad
-                                            </FieldLabel>
-                                            <FieldDescription>
-                                                Cantidad actual
-                                            </FieldDescription>
-                                            <Input
-                                                {...field}
-                                                id="form-rhf-demo-stock"
-
-                                                aria-invalid={fieldState.invalid}
-                                                placeholder="0.00"
-                                                onFocus={(e) => e.target.select()}
-                                                autoComplete="off"
-                                                className="sm:max-w-20"
-                                            />
-                                            {fieldState.invalid && (
-                                                <FieldError errors={[fieldState.error]} />
-                                            )}
-                                        </Field>
-                                    )}
-                                /> */}
 
                             </div>
 
@@ -515,7 +469,7 @@ export default function CreateProduct() {
             </Card>
             <Toaster />
             <AnimatePresence>
-                {search && <Search setSearch={setSearch} setProduct={setProduct} />}
+                {search && <Search setSearch={setSearch} setElement={setProduct} target='producto' />}
 
             </AnimatePresence>
         </div>
