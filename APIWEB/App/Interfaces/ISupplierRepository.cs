@@ -6,6 +6,8 @@ public interface ISupplierRepository
 {
     Task<Supplier?> GetByIdAsync(int id);
 
+    Task<Supplier?> GetByCodeAsync(string code);
+
     Task<IReadOnlyList<Supplier>> GetAllAsync(string? search);
 
     Task<bool> ExistsByTaxIdAsync(string taxId, int? excludeId = null);

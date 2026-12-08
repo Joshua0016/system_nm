@@ -28,6 +28,14 @@ public class SupplierService : ISupplierService
         return SupplierResponse.FromEntity(supplier);
     }
 
+    public async Task<SupplierResponse> GetByCodeAsync(string code)
+    {
+        var supplier = await _supplierRepository.GetByCodeAsync(code.Trim())
+            ?? throw new NotFoundException($"No existe un proveedor con código '{code}'.");
+
+        return SupplierResponse.FromEntity(supplier);
+    }
+
     public async Task<SupplierResponse> CreateAsync(CreateSupplierRequest request)
     {
         await EnsureTaxIdIsFreeAsync(request.TaxId);

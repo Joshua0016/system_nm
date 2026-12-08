@@ -20,6 +20,12 @@ public class SupplierRepository : ISupplierRepository
         return await _context.Suppliers.FindAsync(id);
     }
 
+    public async Task<Supplier?> GetByCodeAsync(string code)
+    {
+        return await _context.Suppliers
+            .FirstOrDefaultAsync(s => s.Code == code);
+    }
+
     public async Task<IReadOnlyList<Supplier>> GetAllAsync(string? search)
     {
         var query = _context.Suppliers.AsNoTracking();

@@ -8,6 +8,8 @@ public interface ISupplierService
 
     Task<SupplierResponse> GetByIdAsync(int id);
 
+    Task<SupplierResponse> GetByCodeAsync(string code);
+
     Task<SupplierResponse> CreateAsync(CreateSupplierRequest request);
 
     Task<SupplierResponse> UpdateAsync(int id, UpdateSupplierRequest request);

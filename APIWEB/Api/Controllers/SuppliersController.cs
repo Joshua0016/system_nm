@@ -34,6 +34,12 @@ public class SuppliersController : ControllerBase
         return Ok(await _supplierService.GetByIdAsync(id));
     }
 
+    [HttpGet("by-code/{code}")]
+    public async Task<ActionResult<SupplierResponse>> GetByCode(string code)
+    {
+        return Ok(await _supplierService.GetByCodeAsync(code));
+    }
+
     [HttpPost]
     [Authorize(Roles = CanManageSuppliers)]
     public async Task<ActionResult<SupplierResponse>> Create([FromBody] CreateSupplierRequest request)
