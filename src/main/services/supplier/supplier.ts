@@ -41,9 +41,28 @@ export default function supplier() {
                     'Authorization': `Bearer ${getToken()}`
                 }
             });
+
             return (await response).data;
         } catch (error) {
+            if (axios.isAxiosError(error)) {
+
+                const problemDetails = error.response?.data?.detail;
+                throw new Error(problemDetails);
+            }
             console.log('Error main:process -----> ' + error);
+        }
+    });
+    ipcMain.handle('supplier:getCode', async (_event, data) => {
+        try {
+            const response = await axios.get(`http://localhost:5125/api/suppliers/by-code/${data}`, {
+                headers: {
+                    'Content-Type': "application/json",
+                    'Authorization': `Bearer ${getToken()}`
+                },
+            });
+            return response.data;
+        } catch (error) {
+            console.log('Error main:process-------> ' + error);
         }
     })
 }

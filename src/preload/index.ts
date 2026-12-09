@@ -24,6 +24,7 @@ export const api = {
   supplier: {
     create: (dto) => ipcRenderer.invoke('supplier:create', dto),
     get: (dto) => ipcRenderer.invoke('supplier:get', dto),
+    getCode: (dto) => ipcRenderer.invoke('supplier:getCode', dto),
     update: (id: number, dto) => ipcRenderer.invoke('supplier:update', id, dto)
   }
 }
