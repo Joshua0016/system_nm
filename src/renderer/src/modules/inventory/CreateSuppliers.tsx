@@ -122,8 +122,22 @@ export default function CreateSuppliers() {
         }
     }, [supplier, form])
 
-    function onSubmitCode(data: z.infer<typeof codeSchema>) {
-        console.log(data);
+    async function onSubmitCode(data: z.infer<typeof codeSchema>) {
+        try {
+            const result = await window.api.supplier.getCode(data.code.toUpperCase());
+            if (!result) {
+                throw new Error('Error al recibir una respuesta del servidor');
+            }
+            else if (result === 409) {
+                toast.error(`Ya existe un proveedor con el RNC/cédula ${data.code}`);
+                setSupplier(undefined);
+                formCodeInput.reset();
+                return;
+            }
+            setSupplier(result);
+        } catch (error) {
+            console.log('Error catch:frontend -----> ' + error);
+        }
     }
 
     function onSubmit(data: z.infer<typeof formSchema>) {
@@ -141,7 +155,7 @@ export default function CreateSuppliers() {
                     position: 'top-center',
                     loading: 'Cargando...',
                     success: (result) => { setSupplier(undefined); form.reset(); formCodeInput.reset(); return `${result.name} ha sido actualizado` },
-                    error: (err) => { console.log('Error al realizar la actualizacion ---> ' + err); return 'No se ha podido realizar la operación' }
+                    error: (err) => { console.log('Error al realizar la actualizacion ---> ' + err); return `No se ha podido realizar la operación ${err}` }
                 }
             )
         } else {
@@ -197,7 +211,7 @@ export default function CreateSuppliers() {
                                                 {...field}
                                                 id="form-rhf-demo-code"
                                                 aria-invalid={fieldState.invalid}
-                                                placeholder="PRD-000000"
+                                                placeholder="SUP-000000"
                                                 autoComplete="off"
                                                 className="sm:max-w-25"
 
