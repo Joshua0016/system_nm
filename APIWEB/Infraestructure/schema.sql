@@ -39,17 +39,18 @@ CREATE TABLE IF NOT EXISTS suppliers (
     email TEXT
 );
 
-CREATE TABLE IF NOT EXISTS client (
+CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,                    -- Autogenerado: CLI-000001
     name TEXT NOT NULL,
-    tax_id TEXT UNIQUE,                           -- RNC o Cédula
-    tax_type TEXT DEFAULT 'fisica' CHECK(tax_type in ('fisica', 'juridica', 'gubernamental', 'especial')),
+    tax_id TEXT UNIQUE,                           -- RNC o Cédula (solo dígitos)
+    tax_type TEXT NOT NULL DEFAULT 'FISICA' CHECK(tax_type IN ('FISICA', 'JURIDICA', 'GUBERNAMENTAL', 'ESPECIAL')),
     address TEXT,
     city TEXT,
     phone_number TEXT,
     email TEXT,
-    credit_limit REAL DEFAULT 0 CHECK(credit_limit >= 0),
-    is_active INTEGER DEFAULT 1 CHECK(is_active IN (0,1)),
+    credit_limit REAL NOT NULL DEFAULT 0 CHECK(credit_limit >= 0),
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
     created_at TEXT NOT NULL DEFAULT (DATETIME('now'))
 );
 
@@ -103,7 +104,7 @@ CREATE TABLE IF NOT EXISTS invoices (
     discount_amount REAL DEFAULT 0 CHECK(discount_amount >= 0),
     total_amount REAL DEFAULT 0 CHECK(total_amount >= 0),
     created_at TEXT NOT NULL DEFAULT (DATETIME('now')),
-    FOREIGN KEY (client_id) REFERENCES client(id),
+    FOREIGN KEY (client_id) REFERENCES clients(id),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 

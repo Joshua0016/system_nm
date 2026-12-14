@@ -1,6 +1,7 @@
 using SistemaFacturacion.App.DTOs;
 using SistemaFacturacion.App.Exceptions;
 using SistemaFacturacion.App.Interfaces;
+using SistemaFacturacion.Domain.Common;
 using SistemaFacturacion.Domain.Entities;
 
 namespace SistemaFacturacion.App.Services;
@@ -75,7 +76,7 @@ public class SupplierService : ISupplierService
     private async Task EnsureTaxIdIsFreeAsync(string? taxId, int? excludeId = null)
     {
         // Se compara ya normalizado: "1-01-12345-6" y "101123456" son el mismo RNC
-        var normalized = Supplier.NormalizeTaxId(taxId);
+        var normalized = ContactRules.NormalizeTaxId(taxId);
 
         if (normalized is not null && await _supplierRepository.ExistsByTaxIdAsync(normalized, excludeId))
         {
