@@ -25,7 +25,7 @@ import { Input } from "@/components/ui/input"
 import { toast, Toaster } from "sonner"
 import { FileQuestionMark } from "lucide-react"
 import { useEffect, useState } from "react"
-import Search from "@renderer/components/Search"
+import Search from "@renderer/components/ProductSupplierSearch"
 import { AnimatePresence } from "motion/react"
 
 const formSchema = z.object({

@@ -35,7 +35,7 @@ import { toast } from "sonner"
 import { Toaster } from "@/components/ui/sonner"
 import { useState, useEffect } from "react"
 import getProductByCode from "@renderer/api/product"
-import Search from "@renderer/components/Search"
+import Search from "@renderer/components/ProductSupplierSearch"
 import { AnimatePresence } from "motion/react"
 
 const measurements = [

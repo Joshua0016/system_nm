@@ -22,14 +22,14 @@ export default function NavigationLinks() {
             <div className="m-1 w-screen flex gap-1.5">
                 <DropdownMenu>
                     {/*Cuenta Corriente */}
-                    <DropdownMenuTrigger render={<Button variant={IsActive === 'btn-1' ? 'blue' : 'outline'} className={'cursor-pointer'} onClick={() => setIsActive('btn-1')} />}>
+                    <DropdownMenuTrigger render={<Button variant={IsActive === 'btn-1' ? 'blue' : 'outline'} className={'cursor-pointer'} />}>
                         Cuenta CxC Corriente
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                         <DropdownMenuGroup>
-                            <DropdownMenuLabel>My account</DropdownMenuLabel>
-                            <DropdownMenuItem>Profile</DropdownMenuItem>
-                            <DropdownMenuItem>Billing</DropdownMenuItem>
+                            <DropdownMenuLabel>Mantenimientos</DropdownMenuLabel>
+                            <DropdownMenuItem ><NavLink to={'customerMaster'} onClick={() => setIsActive('btn-1')}>Maestros de cliente</NavLink></DropdownMenuItem>
+                            <DropdownMenuItem >Billing</DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
@@ -58,29 +58,20 @@ export default function NavigationLinks() {
                 </DropdownMenu>
                 <DropdownMenu>
                     {/*Inventario */}
-                    <DropdownMenuTrigger render={<Button variant={IsActive === 'btn-3' ? 'blue' : 'outline'} className={'cursor-pointer'} onClick={() => setIsActive('btn-3')} />}>
+                    <DropdownMenuTrigger render={<Button variant={IsActive === 'btn-3' ? 'blue' : 'outline'} className={'cursor-pointer'} />}>
                         Inventario
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                         <DropdownMenuGroup>
-                            <DropdownMenuLabel>Registrar</DropdownMenuLabel>
-                            <DropdownMenuItem className={'cursor-pointer'}><NavLink to={'createProduct'}>Productos</NavLink></DropdownMenuItem>
-                            <DropdownMenuItem className={'cursor-pointer'}><NavLink to={'createPurchases'}>Compras</NavLink></DropdownMenuItem>
-                            <DropdownMenuItem className={'cursor-pointer'}><NavLink to={'createSuppliers'}>Proveedores</NavLink></DropdownMenuItem>
+                            <DropdownMenuLabel>Mantenimientos</DropdownMenuLabel>
+                            <DropdownMenuItem className={'cursor-pointer'}><NavLink to={'createProduct'} onClick={() => setIsActive('btn-3')}>Productos</NavLink></DropdownMenuItem>
+                            <DropdownMenuItem className={'cursor-pointer'}><NavLink to={'createPurchases'} onClick={() => setIsActive('btn-3')}>Compras</NavLink></DropdownMenuItem>
+                            <DropdownMenuItem className={'cursor-pointer'}><NavLink to={'createSuppliers'} onClick={() => setIsActive('btn-3')}>Proveedores</NavLink></DropdownMenuItem>
 
                             <DropdownMenuSeparator />
 
                             <DropdownMenuGroup>
-                                <DropdownMenuSub>
-
-                                    <DropdownMenuSubTrigger>Modificar</DropdownMenuSubTrigger>
-                                    <DropdownMenuPortal>
-                                        <DropdownMenuSubContent>
-                                            <DropdownMenuItem className={'cursor-pointer'}>Productos</DropdownMenuItem>
-                                            <DropdownMenuItem className={'cursor-pointer'}>Proveedores</DropdownMenuItem>
-                                        </DropdownMenuSubContent>
-                                    </DropdownMenuPortal>
-                                </DropdownMenuSub>
+                                <DropdownMenuItem>Facturación</DropdownMenuItem>
                             </DropdownMenuGroup>
 
 
@@ -89,13 +80,13 @@ export default function NavigationLinks() {
                 </DropdownMenu>
                 <DropdownMenu>
                     {/*Sistema de seguridad */}
-                    <DropdownMenuTrigger render={<Button variant={IsActive === 'btn-4' ? 'blue' : "outline"} className={'cursor-pointer'} onClick={() => setIsActive('btn-4')} />}>
+                    <DropdownMenuTrigger render={<Button variant={IsActive === 'btn-4' ? 'blue' : "outline"} />}>
                         Sistema de seguridad
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                         <DropdownMenuGroup>
                             <DropdownMenuLabel>Seguridad</DropdownMenuLabel>
-                            <DropdownMenuItem><NavLink to={'userManagement'}>Gestión de usuarios</NavLink></DropdownMenuItem>
+                            <DropdownMenuItem><NavLink to={'userManagement'} className={'cursor-pointer'} onClick={() => setIsActive('btn-4')}>Gestión de usuarios</NavLink></DropdownMenuItem>
 
                         </DropdownMenuGroup>
 

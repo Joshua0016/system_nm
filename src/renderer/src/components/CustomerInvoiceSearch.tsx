@@ -20,7 +20,7 @@ import { Button } from "./ui/button";
 import { Input } from './ui/input';
 
 import DataTable, { TableColumn, TableStyles } from "react-data-table-component";
-import type { Product } from "@renderer/modules/inventory/CreateProduct";
+import type { Customer } from "@renderer/modules/checking_account/CustomerMaster";
 import type { Supplier } from "@renderer/modules/inventory/CreateSuppliers";
 
 const formSchema = z.object({
@@ -31,10 +31,10 @@ const formSchema = z.object({
 
 
 export default function Search({ setSearch, setElement, target }) {
-    const [data, setData] = useState([]);//maneja el arreglo producot/suplidor
+    const [data, setData] = useState<Customer[] | Supplier[]>([]);//maneja el arreglo Customer/suplidor
     const searchInputRef = useRef<HTMLInputElement>(null);
     const [currentTarget, setTarget] = useState('');//referencia 'product, supplier'
-    const [currentColumns, setColumns] = useState<TableColumn<Product>[] | TableColumn<Supplier>[]>([]);
+    const [currentColumns, setColumns] = useState<TableColumn<Customer | Supplier>[]>([]);
     const form = useForm({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -43,9 +43,10 @@ export default function Search({ setSearch, setElement, target }) {
     })
     useEffect(() => {
         searchInputRef.current?.focus();
-        setTarget(target);
-        setColumns(handlerColumns(currentTarget));
-    })
+        // setTarget(target);
+        // setColumns(handlerColumns(currentTarget));
+        setColumns(handlerColumns(target));
+    }, [target]);
 
 
 
@@ -80,28 +81,28 @@ export default function Search({ setSearch, setElement, target }) {
         setSearch(false)
     }
     async function onSubmit(data: z.infer<typeof formSchema>) {
-        if (target === 'producto') {
+        if (target === 'customer') {
             try {
-                const product = await window.api.product.get(data.search);
-                if (!product) {
+                const customer = await window.api.customer.get(data.search);
+                if (!customer) {
                     throw new Error('Error al recibir los datos del servidor');
                 }
-                setData(product);
+                setData(customer);
             } catch (error) {
                 console.log('Error catch:frontend------> ' + error);
             }
         }
-        else if (target === 'supplier') {
-            try {
-                const supplier = await window.api.supplier.get(data.search);
-                if (!supplier) {
-                    throw new Error('Error al recibir una respuesta del servidor');
-                }
-                setData(supplier);
-            } catch (error) {
-                console.log('Error catch:frontend-----> ' + error);
-            }
-        }
+        // else if (target === 'supplier') {
+        //     try {
+        //         const supplier = await window.api.supplier.get(data.search);
+        //         if (!supplier) {
+        //             throw new Error('Error al recibir una respuesta del servidor');
+        //         }
+        //         setData(supplier);
+        //     } catch (error) {
+        //         console.log('Error catch:frontend-----> ' + error);
+        //     }
+        // }
 
     }
     return (<>
@@ -171,21 +172,22 @@ export default function Search({ setSearch, setElement, target }) {
     </>)
 }
 
-function handlerColumns(currentTarget: string): TableColumn<Product>[] | TableColumn<Supplier>[] {
-    const columnsSupplier: TableColumn<Supplier>[] = [
+function handlerColumns(currentTarget: string): TableColumn<any>[] {
+    const columnsSupplier: TableColumn<Supplier>[] = [//<---------------------------CAMBIAR PROXIMAMENTE
         { name: 'Codigo', selector: (row) => row.code, sortable: true },
         { name: 'Nombre', selector: (row) => row.name, sortable: true },
         { name: 'Contacto', selector: (row) => row.phoneNumber },
     ]
-    const columnsProduct: TableColumn<Product>[] = [
+    const columnsCustomer: TableColumn<Customer>[] = [
         { name: 'Codigo', selector: (row) => row.code, sortable: true },
-        { name: 'Referencia', selector: (row) => row.reference, sortable: true },
-        { name: 'Descripción', selector: (row) => row.description, width: '400px', sortable: true },
-        { name: 'Cantidad', selector: (row) => row.stock },
-        { name: 'Precio', selector: (row) => row.price },
+        { name: 'Nombre', selector: (row) => row.name, sortable: true },
+        { name: 'Dirección', selector: (row) => row.address, width: '400px', sortable: true },
+
     ];
-    if (currentTarget === 'producto') {
-        return columnsProduct;
+
+    if (currentTarget === 'customer') {
+        return columnsCustomer;
     }
-    return columnsSupplier;
+
+    return columnsSupplier
 }
