@@ -45,7 +45,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.Property(x => x.Cost)
             .HasColumnName("cost")
-            .HasColumnType("decimal(18,2)");
+            .HasColumnType("decimal(18,4)");
 
         builder.Property(x => x.Price)
             .HasColumnName("price")

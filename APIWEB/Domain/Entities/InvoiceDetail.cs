@@ -12,6 +12,9 @@ public class InvoiceDetail
 
     public decimal UnitPrice { get; private set; }
 
+    // Costo del producto al vender; así la ganancia no cambia si luego cambia el costo
+    public decimal UnitCost { get; private set; }
+
     public decimal TaxRate { get; private set; }
 
     public decimal Subtotal { get; private set; }
@@ -29,6 +32,7 @@ public class InvoiceDetail
         int productId,
         decimal quantity,
         decimal unitPrice,
+        decimal unitCost,
         decimal taxRate,
         decimal subtotal)
     {
@@ -37,6 +41,9 @@ public class InvoiceDetail
 
         if (unitPrice <= 0)
             throw new ArgumentException("El precio unitario debe ser mayor que cero.");
+
+        if (unitCost < 0)
+            throw new ArgumentException("El costo unitario no puede ser negativo.");
 
         if (taxRate < 0)
             throw new ArgumentException("La tasa de impuesto no puede ser negativa.");
@@ -47,6 +54,7 @@ public class InvoiceDetail
         ProductId = productId;
         Quantity = quantity;
         UnitPrice = unitPrice;
+        UnitCost = unitCost;
         TaxRate = taxRate;
         Subtotal = subtotal;
     }

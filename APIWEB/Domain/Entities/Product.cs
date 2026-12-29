@@ -25,6 +25,7 @@ public class Product
     // Utilidad sobre el costo que fija el usuario (0.30 = 30 %); no se calcula
     public decimal Markup { get; private set; }
 
+    // Costo promedio sin ITBIS; las compras lo recalculan. 4 decimales para no perder precisión
     public decimal Cost { get; private set; }
 
     // Puede quedar en 0: el precio final se indica al facturar
@@ -72,10 +73,21 @@ public class Product
         Price = ValidatePrice(price);
     }
 
-    // Lo usarán las compras al dar entrada a mercancía; no toca markup ni precio
-    public void UpdateCost(decimal cost)
+    // Entrada por compra: suma stock y recalcula el costo promedio; no toca markup ni precio
+    public void ReceivePurchase(decimal quantity, decimal netUnitCost)
     {
-        Cost = ValidateCost(cost);
+        if (quantity <= 0)
+            throw new ArgumentException("La cantidad debe ser mayor que cero.", nameof(quantity));
+
+        var newStock = ValidateStock(Stock + quantity, UnitMeasurement);
+
+        // Sin existencia o sin costo registrado no hay con qué promediar
+        var newCost = Stock > 0 && Cost > 0
+            ? (Stock * Cost + quantity * netUnitCost) / newStock
+            : netUnitCost;
+
+        Cost = ValidateCost(newCost);
+        Stock = newStock;
     }
 
     private static string ValidateText(string value, int maxLength, string fieldName)
@@ -96,7 +108,7 @@ public class Product
         if (cost < 0)
             throw new ArgumentException("El costo no puede ser negativo.", nameof(cost));
 
-        return Math.Round(cost, 2, MidpointRounding.AwayFromZero);
+        return Math.Round(cost, 4, MidpointRounding.AwayFromZero);
     }
 
     private static decimal ValidateMarkup(decimal markup)

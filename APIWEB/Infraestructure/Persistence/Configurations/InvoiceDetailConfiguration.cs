@@ -30,6 +30,10 @@ public class InvoiceDetailConfiguration : IEntityTypeConfiguration<InvoiceDetail
             .HasColumnName("unit_price")
             .HasColumnType("decimal(18,2)");
 
+        builder.Property(x => x.UnitCost)
+            .HasColumnName("unit_cost")
+            .HasColumnType("decimal(18,4)");
+
         builder.Property(x => x.TaxRate)
             .HasColumnName("tax_rate")
             .HasColumnType("decimal(5,4)");

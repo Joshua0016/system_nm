@@ -28,7 +28,7 @@ public class PurchaseDetailConfiguration : IEntityTypeConfiguration<PurchaseDeta
 
         builder.Property(x => x.UnitCost)
             .HasColumnName("unit_cost")
-            .HasColumnType("decimal(18,2)");
+            .HasColumnType("decimal(18,4)");
 
         builder.Property(x => x.TaxIncluded)
             .HasColumnName("tax_included");

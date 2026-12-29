@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS purchases (
     total REAL NOT NULL DEFAULT 0 CHECK(total >= 0),
     
     created_at TEXT NOT NULL DEFAULT (DATETIME('now')),
+    UNIQUE (supplier_id, invoice_number),         -- Evita registrar dos veces la misma factura
     FOREIGN KEY (supplier_id) REFERENCES suppliers(id),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
@@ -114,6 +115,7 @@ CREATE TABLE IF NOT EXISTS invoice_details (
     product_id INTEGER NOT NULL,
     quantity REAL NOT NULL CHECK(quantity > 0),
     unit_price REAL NOT NULL CHECK(unit_price > 0),
+    unit_cost REAL NOT NULL DEFAULT 0 CHECK(unit_cost >= 0), -- Costo del producto al momento de vender
     tax_rate REAL DEFAULT 0.18 CHECK(tax_rate >= 0),
     subtotal REAL NOT NULL CHECK(subtotal >= 0),
     FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE,

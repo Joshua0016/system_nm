@@ -5,5 +5,6 @@ public enum InventoryMovementConcept
     Purchase,
     Sale,
     Return,
-    Adjustment
+    AdjustmentIn,
+    AdjustmentOut
 }
